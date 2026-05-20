@@ -41,6 +41,7 @@ pub fn adjust_stock(
         .map_err(|_| "Product not found.".to_string())?;
 
     let now = Utc::now().to_rfc3339();
+    // Stores only the changed amount while keeping previous and new balances for audit.
     let difference = (input.new_quantity - previous_quantity).abs();
     connection
         .execute(

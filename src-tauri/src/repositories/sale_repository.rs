@@ -64,6 +64,7 @@ pub fn create_sale(connection: &mut Connection, input: SaleInput) -> Result<Sale
     }
     validate_payment_method(&input.payment_method)?;
 
+    // Keeps receipt creation and stock deduction in the same database transaction.
     let transaction = connection.transaction().map_err(|error| error.to_string())?;
     let now = Utc::now();
     let now_string = now.to_rfc3339();
@@ -102,6 +103,7 @@ pub fn create_sale(connection: &mut Connection, input: SaleInput) -> Result<Sale
         if !product.active {
             return Err(format!("Product '{}' is inactive.", product.name));
         }
+        // Prevents selling more items than the current stock allows.
         if item.quantity > product.stock_quantity {
             return Err(format!(
                 "Insufficient stock for '{}'. Available: {}.",
@@ -141,6 +143,7 @@ pub fn create_sale(connection: &mut Connection, input: SaleInput) -> Result<Sale
         let item_total = product.sale_price * quantity as f64;
         let new_quantity = product.stock_quantity - quantity;
 
+        // Keeps a product name snapshot so old sales do not change if the product is renamed.
         transaction
             .execute(
                 "
@@ -160,6 +163,7 @@ pub fn create_sale(connection: &mut Connection, input: SaleInput) -> Result<Sale
             )
             .map_err(|error| error.to_string())?;
 
+        // Registers the automatic stock movement created by the sale.
         transaction
             .execute(
                 "

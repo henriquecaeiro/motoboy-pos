@@ -4,6 +4,7 @@ use std::fs;
 use tauri::{AppHandle, Manager};
 
 pub fn initialize_database(app_handle: &AppHandle) -> Result<Connection, Box<dyn std::error::Error>> {
+    // Initializes the local SQLite database inside Tauri's app data directory.
     let app_dir = app_handle.path().app_data_dir()?;
     fs::create_dir_all(&app_dir)?;
 

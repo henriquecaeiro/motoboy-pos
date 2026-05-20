@@ -124,6 +124,7 @@ pub fn create_product(connection: &Connection, input: ProductInput) -> Result<Pr
 
     let product_id = connection.last_insert_rowid();
     if input.stock_quantity > 0 {
+        // Records opening stock as an inventory movement for audit history.
         connection
             .execute(
                 "

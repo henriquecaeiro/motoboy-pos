@@ -1,6 +1,7 @@
 use rusqlite::Connection;
 
 pub fn run_migrations(connection: &Connection) -> rusqlite::Result<()> {
+    // The receipt tables keep product snapshots so old sales stay readable after product edits.
     connection.execute_batch(
         "
         CREATE TABLE IF NOT EXISTS products (
