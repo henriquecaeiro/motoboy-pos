@@ -1,5 +1,6 @@
 {
-  "name": "caixa-motoboy",
+  "name": "motoboy-pos",
+  "description": "Desktop POS and inventory management app for a motorcycle delivery accessories store.",
   "private": true,
   "version": "0.1.0",
   "type": "module",

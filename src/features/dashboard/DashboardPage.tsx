@@ -2,7 +2,7 @@ import { AlertTriangle, BadgeDollarSign, PackageCheck, ReceiptText, ShoppingBag 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { MetricCard } from "../../components/MetricCard";
 import { EmptyState, ErrorState, LoadingState } from "../../components/StatusMessage";
-import logoUrl from "../../assets/brand/caixa-motoboy-logo.png";
+import logoUrl from "../../assets/brand/motoboy-pos-logo.png";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { api } from "../../lib/api";
 import { formatCurrency, formatDateTime, paymentMethodLabels } from "../../utils/formatters";

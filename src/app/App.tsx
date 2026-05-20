@@ -1,7 +1,7 @@
 import * as React from "react";
 import { BarChart3, Boxes, LayoutDashboard, Package, ShoppingCart } from "lucide-react";
-import appIconUrl from "../assets/brand/caixa-motoboy-icon.png";
-import logoUrl from "../assets/brand/caixa-motoboy-logo.png";
+import appIconUrl from "../assets/brand/motoboy-pos-icon.png";
+import logoUrl from "../assets/brand/motoboy-pos-logo.png";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { ProductsPage } from "../features/products/ProductsPage";
 import { SalesPage } from "../features/sales/SalesPage";

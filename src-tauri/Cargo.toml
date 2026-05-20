@@ -1,12 +1,12 @@
 [package]
-name = "caixa-motoboy"
+name = "motoboy-pos"
 version = "0.1.0"
-description = "Local POS and inventory desktop app for Loja do Motoboy SD"
-authors = ["Loja do Motoboy SD"]
+description = "Desktop POS and inventory management app for a motorcycle delivery accessories store."
+authors = ["Henrique Caeiro"]
 edition = "2021"
 
 [lib]
-name = "caixa_motoboy_lib"
+name = "motoboy_pos_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

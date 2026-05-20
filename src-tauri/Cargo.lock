@@ -237,7 +237,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "caixa-motoboy"
+name = "motoboy-pos"
 version = "0.1.0"
 dependencies = [
  "chrono",

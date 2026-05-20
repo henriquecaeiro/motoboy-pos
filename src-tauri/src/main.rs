@@ -1,3 +1,3 @@
 fn main() {
-    caixa_motoboy_lib::run();
+    motoboy_pos_lib::run();
 }
