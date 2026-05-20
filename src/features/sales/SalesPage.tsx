@@ -154,7 +154,7 @@ export function SalesPage() {
                 >
                   <div>
                     <strong>{product.name}</strong>
-                    <span>{product.sku} · {product.category}</span>
+                    <span>{product.sku} - {product.category}</span>
                   </div>
                   <div className="tile-price">
                     <strong>{formatCurrency(product.sale_price)}</strong>
