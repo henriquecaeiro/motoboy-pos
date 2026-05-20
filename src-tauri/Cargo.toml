@@ -1,0 +1,21 @@
+[package]
+name = "caixa-motoboy"
+version = "0.1.0"
+description = "Local POS and inventory desktop app for Loja do Motoboy SD"
+authors = ["Loja do Motoboy SD"]
+edition = "2021"
+
+[lib]
+name = "caixa_motoboy_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+thiserror = "1"
