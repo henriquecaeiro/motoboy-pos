@@ -56,6 +56,43 @@ pub fn run_migrations(connection: &Connection) -> rusqlite::Result<()> {
         CREATE INDEX IF NOT EXISTS idx_sales_created_at ON sales(created_at);
         CREATE INDEX IF NOT EXISTS idx_sale_items_product_id ON sale_items(product_id);
         CREATE INDEX IF NOT EXISTS idx_stock_movements_product_id ON stock_movements(product_id);
+
+        CREATE TABLE IF NOT EXISTS motostock_settings (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            api_base_url TEXT NOT NULL,
+            api_timeout_seconds INTEGER NOT NULL CHECK (api_timeout_seconds BETWEEN 1 AND 120),
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS motostock_product_mappings (
+            local_product_id INTEGER PRIMARY KEY,
+            motostock_product_name TEXT NOT NULL,
+            supplier_lead_time_days INTEGER NOT NULL CHECK (supplier_lead_time_days >= 1),
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (local_product_id) REFERENCES products(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS motostock_sync_outbox (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            event_type TEXT NOT NULL CHECK (event_type IN ('sale_item', 'inventory_snapshot')),
+            aggregate_key TEXT NOT NULL UNIQUE,
+            local_product_id INTEGER,
+            payload_json TEXT NOT NULL,
+            status TEXT NOT NULL CHECK (status IN ('pending', 'blocked', 'failed', 'synced')),
+            attempt_count INTEGER NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
+            last_error TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            synced_at TEXT,
+            FOREIGN KEY (local_product_id) REFERENCES products(id) ON DELETE SET NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_motostock_outbox_status_id
+            ON motostock_sync_outbox(status, id);
+        CREATE INDEX IF NOT EXISTS idx_motostock_outbox_product_status
+            ON motostock_sync_outbox(local_product_id, status);
         ",
     )
 }

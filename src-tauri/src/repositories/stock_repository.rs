@@ -1,4 +1,8 @@
-use crate::models::{product::Product, stock::{StockAdjustmentInput, StockMovement}};
+use crate::models::{
+    product::Product,
+    stock::{StockAdjustmentInput, StockMovement},
+};
+use crate::repositories::motostock_repository;
 use chrono::Utc;
 use rusqlite::{params, Connection, Row};
 
@@ -22,7 +26,7 @@ pub fn list_stock(connection: &Connection, search: Option<String>) -> Result<Vec
 }
 
 pub fn adjust_stock(
-    connection: &Connection,
+    connection: &mut Connection,
     input: StockAdjustmentInput,
 ) -> Result<StockMovement, String> {
     if input.new_quantity < 0 {
@@ -32,7 +36,10 @@ pub fn adjust_stock(
         return Err("Adjustment reason is required.".into());
     }
 
-    let (previous_quantity,): (i64,) = connection
+    let transaction = connection
+        .transaction()
+        .map_err(|error| error.to_string())?;
+    let (previous_quantity,): (i64,) = transaction
         .query_row(
             "SELECT stock_quantity FROM products WHERE id = ?1",
             params![input.product_id],
@@ -42,7 +49,7 @@ pub fn adjust_stock(
 
     let now = Utc::now().to_rfc3339();
     let difference = (input.new_quantity - previous_quantity).abs();
-    connection
+    transaction
         .execute(
             "
             UPDATE products
@@ -53,7 +60,7 @@ pub fn adjust_stock(
         )
         .map_err(|error| error.to_string())?;
 
-    connection
+    transaction
         .execute(
             "
             INSERT INTO stock_movements (
@@ -72,7 +79,16 @@ pub fn adjust_stock(
         )
         .map_err(|error| error.to_string())?;
 
-    get_stock_movement_by_id(connection, connection.last_insert_rowid())
+    let movement_id = transaction.last_insert_rowid();
+    motostock_repository::queue_inventory_snapshot_event(
+        &transaction,
+        &format!("motoboy-pos:stock-movement:{movement_id}"),
+        input.product_id,
+        input.new_quantity,
+        &now,
+    )?;
+    transaction.commit().map_err(|error| error.to_string())?;
+    get_stock_movement_by_id(connection, movement_id)
 }
 
 pub fn list_stock_movements(

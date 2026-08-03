@@ -1,4 +1,5 @@
 use crate::models::sale::{Sale, SaleInput, SaleItem, SaleReceipt};
+use crate::repositories::motostock_repository;
 use chrono::Utc;
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
@@ -64,7 +65,9 @@ pub fn create_sale(connection: &mut Connection, input: SaleInput) -> Result<Sale
     }
     validate_payment_method(&input.payment_method)?;
 
-    let transaction = connection.transaction().map_err(|error| error.to_string())?;
+    let transaction = connection
+        .transaction()
+        .map_err(|error| error.to_string())?;
     let now = Utc::now();
     let now_string = now.to_rfc3339();
     let sale_number = next_sale_number(&transaction, &now.format("%Y%m%d").to_string())?;
@@ -160,6 +163,8 @@ pub fn create_sale(connection: &mut Connection, input: SaleInput) -> Result<Sale
             )
             .map_err(|error| error.to_string())?;
 
+        let sale_item_id = transaction.last_insert_rowid();
+
         transaction
             .execute(
                 "
@@ -189,6 +194,33 @@ pub fn create_sale(connection: &mut Connection, input: SaleInput) -> Result<Sale
                 ],
             )
             .map_err(|error| error.to_string())?;
+
+        let discount_pct = if subtotal > 0.0 {
+            input.discount / subtotal * 100.0
+        } else {
+            0.0
+        };
+        let net_revenue = if subtotal > 0.0 {
+            (item_total - (input.discount * item_total / subtotal)).max(0.0)
+        } else {
+            item_total
+        };
+        // The POS commits the sale and its outbox event together.  FastAPI is
+        // consulted only by a later sync command, so AI availability cannot
+        // reject or undo a local sale.
+        motostock_repository::queue_sale_item_event(
+            &transaction,
+            motostock_repository::SaleEventInput {
+                sale_item_id,
+                product_id: product.id,
+                sale_date: &now.format("%Y-%m-%d").to_string(),
+                quantity_sold: quantity,
+                unit_price_brl: product.sale_price,
+                total_revenue_brl: net_revenue,
+                discount_pct,
+                current_stock_snapshot: Some(new_quantity),
+            },
+        )?;
     }
 
     transaction.commit().map_err(|error| error.to_string())?;
