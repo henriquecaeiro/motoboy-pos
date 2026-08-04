@@ -228,14 +228,27 @@ npm run tauri:build
 
 Os artefatos ficam em `src-tauri/target/release/bundle`.
 
-## Screenshots
+## Screenshots de portfólio
 
-Adicione capturas após rodar o app:
+As capturas usam dados demonstrativos controlados e substituem a marca local
+por “MotoBoy POS” nas imagens. Para gerar novamente, execute:
 
-- `docs/screenshots/dashboard.png`
-- `docs/screenshots/pos.png`
-- `docs/screenshots/products.png`
-- `docs/screenshots/stock.png`
+```bash
+npm run capture:screenshots
+```
+
+O comando inicia o Vite quando necessário, abre o frontend com Playwright,
+navega pelas telas e salva as imagens em `docs/screenshots/`:
+
+- `pos-dashboard.png`
+- `pos-sale.png`
+- `pos-stock.png`
+- `motostock-integration.png`
+- `motostock-recommendations.png`
+- `motostock-forecast.png`
+- `motostock-assistant.png`
+- `motostock-offline.png`
+- `motostock-architecture.svg`
 
 ## Estudo de caso para portfolio
 
