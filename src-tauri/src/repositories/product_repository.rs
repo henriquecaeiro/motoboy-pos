@@ -2,7 +2,7 @@ use crate::models::product::{Product, ProductInput};
 use chrono::Utc;
 use rusqlite::{params, Connection, Row};
 
-fn map_product(row: &Row<'_>) -> rusqlite::Result<Product> {
+pub fn map_product(row: &Row<'_>) -> rusqlite::Result<Product> {
     Ok(Product {
         id: row.get(0)?,
         name: row.get(1)?,
@@ -45,7 +45,10 @@ fn validate_product(input: &ProductInput) -> Result<(), String> {
     Ok(())
 }
 
-pub fn list_products(connection: &Connection, search: Option<String>) -> Result<Vec<Product>, String> {
+pub fn list_products(
+    connection: &Connection,
+    search: Option<String>,
+) -> Result<Vec<Product>, String> {
     let mut products = Vec::new();
     let search_term = search.unwrap_or_default();
 

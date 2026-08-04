@@ -1,19 +1,21 @@
 import * as React from "react";
-import { BarChart3, Boxes, LayoutDashboard, Package, ShoppingCart } from "lucide-react";
+import { BarChart3, Boxes, BrainCircuit, LayoutDashboard, Package, ShoppingCart } from "lucide-react";
 import appIconUrl from "../assets/brand/caixa-motoboy-icon.png";
 import logoUrl from "../assets/brand/caixa-motoboy-logo.png";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { ProductsPage } from "../features/products/ProductsPage";
 import { SalesPage } from "../features/sales/SalesPage";
 import { StockPage } from "../features/stock/StockPage";
+import { MotoStockPage } from "../features/motostock/MotoStockPage";
 
-type View = "dashboard" | "products" | "sales" | "stock";
+type View = "dashboard" | "products" | "sales" | "stock" | "motostock";
 
 const navigation: Array<{ id: View; label: string; icon: React.ElementType }> = [
   { id: "dashboard", label: "Painel", icon: LayoutDashboard },
   { id: "sales", label: "Caixa", icon: ShoppingCart },
   { id: "products", label: "Produtos", icon: Package },
-  { id: "stock", label: "Estoque", icon: Boxes }
+  { id: "stock", label: "Estoque", icon: Boxes },
+  { id: "motostock", label: "MotoStock AI", icon: BrainCircuit }
 ];
 
 export function App() {
@@ -23,7 +25,8 @@ export function App() {
     dashboard: <DashboardPage onNavigate={setActiveView} />,
     products: <ProductsPage />,
     sales: <SalesPage />,
-    stock: <StockPage />
+    stock: <StockPage />,
+    motostock: <MotoStockPage onNavigate={setActiveView} />
   };
 
   return (

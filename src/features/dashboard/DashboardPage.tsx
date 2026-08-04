@@ -1,4 +1,4 @@
-import { AlertTriangle, BadgeDollarSign, PackageCheck, ReceiptText, ShoppingBag } from "lucide-react";
+import { AlertTriangle, BadgeDollarSign, BrainCircuit, PackageCheck, ReceiptText, ShoppingBag } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { MetricCard } from "../../components/MetricCard";
 import { EmptyState, ErrorState, LoadingState } from "../../components/StatusMessage";
@@ -8,11 +8,12 @@ import { api } from "../../lib/api";
 import { formatCurrency, formatDateTime, paymentMethodLabels } from "../../utils/formatters";
 
 interface DashboardPageProps {
-  onNavigate: (view: "dashboard" | "products" | "sales" | "stock") => void;
+  onNavigate: (view: "dashboard" | "products" | "sales" | "stock" | "motostock") => void;
 }
 
 export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const { data, loading, error, reload } = useAsyncData(() => api.getDashboardMetrics(), []);
+  const motostockSync = useAsyncData(() => api.getMotoStockSyncStatus(), []);
 
   if (loading) {
     return <LoadingState title="Carregando painel da loja..." />;
@@ -68,6 +69,28 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           tone="red"
         />
       </div>
+
+      <article className="panel integration-dashboard-card">
+        <div className="panel-header">
+          <div>
+            <h3><BrainCircuit size={18} /> MotoStock AI</h3>
+            <span>Previsões e recomendações consultivas sem afetar o caixa local.</span>
+          </div>
+          <button className="ghost-button" type="button" onClick={() => onNavigate("motostock")}>
+            Abrir workspace
+          </button>
+        </div>
+        {motostockSync.error ? (
+          <span className="hint">Status da integração local indisponível; o painel continua funcionando.</span>
+        ) : (
+          <div className="dashboard-integration-metrics">
+            <span>Eventos pendentes <strong>{(motostockSync.data?.pending_sales || 0) + (motostockSync.data?.pending_inventory_snapshots || 0)}</strong></span>
+            <span>Bloqueados <strong>{motostockSync.data?.blocked || 0}</strong></span>
+            <span>Falhos <strong>{motostockSync.data?.failed || 0}</strong></span>
+            <span>Último sync <strong>{motostockSync.data?.last_sync_at ? formatDateTime(motostockSync.data.last_sync_at) : "Ainda não"}</strong></span>
+          </div>
+        )}
+      </article>
 
       <div className="dashboard-grid">
         <article className="panel wide">
